@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Million Pixel Demo</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+  canvas {
+    border: 1px solid #000;
+    image-rendering: pixelated; /* para que se vea pixelado */
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+
+<h1>Million Pixel Homepage Demo</h1>
+<p>Haz clic en un bloque para “comprarlo” (10x10 píxeles).</p>
+<canvas id="pixelCanvas" width="1000" height="1000"></canvas>
+
+<script>
+const canvas = document.getElementById('pixelCanvas');
+const ctx = canvas.getContext('2d');
+
+const pixelSize = 10; // tamaño de cada bloque
+const gridWidth = canvas.width / pixelSize;  // 100
+const gridHeight = canvas.height / pixelSize; // 100
+
+// Guardar propietarios
+let owners = Array(gridWidth).fill(null).map(() => Array(gridHeight).fill(null));
+
+// Dibujar cuadrícula inicial
+function drawGrid() {
+  ctx.fillStyle = '#eee';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#ccc';
+  for(let x = 0; x <= canvas.width; x += pixelSize){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,canvas.height);
+    ctx.stroke();
+  }
+  for(let y = 0; y <= canvas.height; y += pixelSize){
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(canvas.width,y);
+    ctx.stroke();
+  }
+}
+
+// Manejar clic
+canvas.addEventListener('click', function(e){
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) / pixelSize);
+  const y = Math.floor((e.clientY - rect.top) / pixelSize);
+
+  if(owners[x][y]){
+    alert(`Este bloque ya está vendido a ${owners[x][y]}`);
+    return;
+  }
+
+  const owner = prompt('Escribe tu nombre para comprar este bloque:');
+  if(owner){
+    owners[x][y] = owner;
+    // colorear el bloque
+    ctx.fillStyle = '#3498db';
+    ctx.fillRect(x*pixelSize, y*pixelSize, pixelSize, pixelSize);
+    // volver a dibujar borde
+    ctx.strokeStyle = '#000';
+    ctx.strokeRect(x*pixelSize, y*pixelSize, pixelSize, pixelSize);
+  }
+});
+
+drawGrid();
+</script>
+
+</body>
+</html>
+
+// Guardar en localStorage al comprar un bloque
+owners[x][y] = owner;
+localStorage.setItem('owners', JSON.stringify(owners));
+
+// Al cargar la página, recuperar datos
+const savedOwners = JSON.parse(localStorage.getItem('owners'));
+if(savedOwners){
+  owners = savedOwners;
+  // redibujar los bloques vendidos
+  for(let i=0;i<gridWidth;i++){
+    for(let j=0;j<gridHeight;j++){
+      if(owners[i][j]){
+        ctx.fillStyle = '#3498db';
+        ctx.fillRect(i*pixelSize, j*pixelSize, pixelSize, pixelSize);
+        ctx.strokeStyle = '#000';
+        ctx.strokeRect(i*pixelSize, j*pixelSize, pixelSize, pixelSize);
+      }
+    }
+  }
+}
